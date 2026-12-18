@@ -107,7 +107,7 @@ export default function Home() {
 
   const deals = (dealsData as Deal[]).filter((d) => salesCount(d) > 50);
   const featured = useMemo(
-    () => [...deals].sort((a, b) => b.discount_pct - a.discount_pct).slice(0, 3),
+    () => [...deals].sort((a, b) => b.discount_pct - a.discount_pct).slice(0, 4),
     [deals],
   );
   const filtered = useMemo(() => {
