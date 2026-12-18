@@ -47,6 +47,17 @@ const brl = (cents: number) =>
 const fmtDate = (iso: string) =>
   new Date(iso + "T12:00:00").toLocaleDateString("pt-BR");
 
+// Regra do Lucas: só entram produtos com mais de 50 vendidos nas informações.
+function salesCount(deal: Deal): number {
+  const label = (deal.sales_label ?? "").toLowerCase().replace(/\./g, "");
+  const match = label.match(/(\d+)\s*(mil|m)?/);
+  if (!match) return 0;
+  const base = parseInt(match[1], 10);
+  if (match[2] === "mil") return base * 1000;
+  if (match[2] === "m") return base * 1000000;
+  return base;
+}
+
 function DealCard({ deal, featured = false }: { deal: Deal; featured?: boolean }) {
   const href = dealHref(deal);
   return (
@@ -66,6 +77,7 @@ function DealCard({ deal, featured = false }: { deal: Deal; featured?: boolean }
         <h3>{deal.title}</h3>
         <p className="seller">
           Vendido por <strong>{deal.seller}</strong>
+          {deal.sales_label ? <> · {deal.sales_label}</> : null}
         </p>
         <ul className="trust">
           {deal.trust_signals.slice(0, 3).map((s) => (
@@ -92,7 +104,7 @@ export default function Home() {
   const [store, setStore] = useState("todas");
   const [sort, setSort] = useState("desconto");
 
-  const deals = dealsData as Deal[];
+  const deals = (dealsData as Deal[]).filter((d) => salesCount(d) > 50);
   const featured = useMemo(
     () => [...deals].sort((a, b) => b.discount_pct - a.discount_pct)[0],
     [deals],
