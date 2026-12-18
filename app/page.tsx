@@ -104,10 +104,15 @@ export default function Home() {
   const [category, setCategory] = useState("todas");
   const [store, setStore] = useState("todas");
   const [sort, setSort] = useState("desconto");
+  const [onlyNew, setOnlyNew] = useState(false);
 
   const deals = (dealsData as Deal[]).filter((d) => salesCount(d) > 50);
   const featured = useMemo(
     () => [...deals].sort((a, b) => b.discount_pct - a.discount_pct).slice(0, 4),
+    [deals],
+  );
+  const newestDate = useMemo(
+    () => deals.reduce((max, d) => (d.checked_at > max ? d.checked_at : max), ""),
     [deals],
   );
   const filtered = useMemo(() => {
@@ -116,13 +121,14 @@ export default function Home() {
       (d) =>
         (category === "todas" || d.category === category) &&
         (store === "todas" || d.store === store) &&
-        (!q || d.title.toLowerCase().includes(q) || d.seller.toLowerCase().includes(q)),
+        (!q || d.title.toLowerCase().includes(q) || d.seller.toLowerCase().includes(q)) &&
+        (!onlyNew || d.checked_at === newestDate),
     );
     if (sort === "desconto") list.sort((a, b) => b.discount_pct - a.discount_pct);
     if (sort === "menor-preco") list.sort((a, b) => a.price_cents - b.price_cents);
     if (sort === "maior-preco") list.sort((a, b) => b.price_cents - a.price_cents);
     return list;
-  }, [deals, query, category, store, sort]);
+  }, [deals, query, category, store, sort, onlyNew, newestDate]);
 
   return (
     <main>
@@ -183,6 +189,14 @@ export default function Home() {
                 {s.label}
               </button>
             ))}
+          </div>
+          <div className="chips" role="group" aria-label="Novidades">
+            <button
+              className={onlyNew ? "chip active" : "chip"}
+              onClick={() => setOnlyNew(!onlyNew)}
+            >
+              Só produtos novos
+            </button>
           </div>
           <label className="sort">
             Ordenar
