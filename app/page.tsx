@@ -16,6 +16,7 @@ const CATEGORIES = [
   { key: "celulares", label: "Celulares" },
   { key: "tablets", label: "Tablets" },
   { key: "perifericos", label: "Periféricos gamer" },
+  { key: "computadores", label: "Computadores" },
 ];
 const STORES = [
   { key: "todas", label: "Todas as lojas" },
@@ -133,7 +134,7 @@ export default function Home() {
           Loja de <span>Promoções</span>
         </h1>
         <p className="subtitle">
-          Celulares, tablets e periféricos gamer com desconto de verdade no Mercado Livre,
+          Celulares, tablets, periféricos gamer e produtos de computador com desconto de verdade no Mercado Livre,
           Amazon e Shopee — só vendedor confiável, conferido antes de entrar.
         </p>
         <p className="trust-note">
