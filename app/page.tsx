@@ -24,13 +24,31 @@ const STORES = [
   { key: "shopee", label: "Shopee" },
 ];
 
+// Tag de associado Amazon do Lucas: links da Amazon ganham a tag
+// automaticamente quando a promoção não tem affiliate_url próprio.
+const AMAZON_ASSOCIATE_TAG = "19980859-20";
+
+function dealHref(deal: Deal) {
+  if (deal.affiliate_url) return deal.affiliate_url;
+  if (deal.store === "amazon") {
+    try {
+      const url = new URL(deal.url);
+      url.searchParams.set("tag", AMAZON_ASSOCIATE_TAG);
+      return url.toString();
+    } catch {
+      return deal.url;
+    }
+  }
+  return deal.url;
+}
+
 const brl = (cents: number) =>
   (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const fmtDate = (iso: string) =>
   new Date(iso + "T12:00:00").toLocaleDateString("pt-BR");
 
 function DealCard({ deal, featured = false }: { deal: Deal; featured?: boolean }) {
-  const href = deal.affiliate_url ?? deal.url;
+  const href = dealHref(deal);
   return (
     <article className={`card${featured ? " card-featured" : ""}`}>
       <div className="card-img">
