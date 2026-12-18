@@ -107,7 +107,7 @@ export default function Home() {
 
   const deals = (dealsData as Deal[]).filter((d) => salesCount(d) > 50);
   const featured = useMemo(
-    () => [...deals].sort((a, b) => b.discount_pct - a.discount_pct)[0],
+    () => [...deals].sort((a, b) => b.discount_pct - a.discount_pct).slice(0, 3),
     [deals],
   );
   const filtered = useMemo(() => {
@@ -127,12 +127,9 @@ export default function Home() {
   return (
     <main>
       <header className="hero">
-        <p className="eyebrow">
-          <Tag size={16} /> POKELUK
-        </p>
-        <h1>
-          Loja de <span>Promoções</span>
-        </h1>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="hero-banner" src="/banner-pokeluk.png" alt="POKELUK — Ofertas e Promoções" />
+        <h1 className="sr-only">Loja de Promoções POKELUK</h1>
         <p className="subtitle">
           Celulares, tablets, periféricos gamer e produtos de computador com desconto de verdade no Mercado Livre,
           Amazon e Shopee — só vendedor confiável, conferido antes de entrar.
@@ -143,11 +140,13 @@ export default function Home() {
         </p>
       </header>
 
-      {featured && (
+      {featured.length > 0 && (
         <section className="section">
-          <h2>Destaque do dia</h2>
-          <div className="featured-wrap">
-            <DealCard deal={featured} featured />
+          <h2>Destaques do dia</h2>
+          <div className="grid">
+            {featured.map((deal) => (
+              <DealCard key={`destaque-${deal.id}`} deal={deal} featured />
+            ))}
           </div>
         </section>
       )}
